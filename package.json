@@ -11,7 +11,7 @@
     "debug": "^4.4.1",
     "filesize": "^6.1.0",
     "got": "^13",
-    "proxy-agent": "^6.5.0",
+    "proxy-agent": "^8.0.3",
     "semver": "^7.8.5",
     "tar-fs": "^2.1.5"
   },
