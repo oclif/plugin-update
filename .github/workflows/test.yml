@@ -17,11 +17,9 @@ jobs:
     needs: linux-unit-tests
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        # TODO: add 'latest' back once actions/setup-node supports the current 'latest' Node version
+        node_version: [lts/*]
         os: [ubuntu-latest, windows-latest]
-        exclude:
-          - node_version: lts/*
-            os: windows-latest
 
       fail-fast: false
     runs-on: ${{ matrix.os }}
