@@ -1,3 +1,9 @@
+## [5.0.11](https://github.com/oclif/plugin-update/compare/5.0.10...5.0.11) (2026-12-01)
+
+### Bug Fixes
+
+- bump proxy-agent to v8 to drop vulnerable basic-ftp-@W-24976983 ([#1427](https://github.com/oclif/plugin-update/issues/1427)) ([186387f](https://github.com/oclif/plugin-update/commit/186387f596fa88217c512c225b7d4e29ecf91272))
+
 ## [5.0.10](https://github.com/oclif/plugin-update/compare/5.0.9...5.0.10) (2026-10-25)
 
 ### Bug Fixes
