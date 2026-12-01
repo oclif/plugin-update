@@ -17,11 +17,9 @@ jobs:
     needs: linux-unit-tests
     strategy:
       matrix:
-        node_version: [lts/*, latest]
+        # TODO: add 'latest' back once Node 27 reaches stable and is supported by yarn v1
+        node_version: [lts/*]
         os: [ubuntu-latest, windows-latest]
-        exclude:
-          - node_version: lts/*
-            os: windows-latest
 
       fail-fast: false
     runs-on: ${{ matrix.os }}
