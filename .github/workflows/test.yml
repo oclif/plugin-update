@@ -17,7 +17,7 @@ jobs:
     needs: linux-unit-tests
     strategy:
       matrix:
-        # TODO: add 'latest' back once Node 27 reaches stable and is supported by yarn v1
+        # TODO: add 'latest' back once actions/setup-node supports the current 'latest' Node version
         node_version: [lts/*]
         os: [ubuntu-latest, windows-latest]
 
