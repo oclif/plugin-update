@@ -1,3 +1,9 @@
+## [5.0.14](https://github.com/oclif/plugin-update/compare/5.0.13...5.0.14) (2026-12-02)
+
+### Bug Fixes
+
+- **deps:** bump ws from 8.22.0 to 8.23.1 ([#1428](https://github.com/oclif/plugin-update/issues/1428)) ([3970977](https://github.com/oclif/plugin-update/commit/3970977cddd98ae69ec67752d3c2232157acb180))
+
 ## [5.0.13](https://github.com/oclif/plugin-update/compare/5.0.12...5.0.13) (2026-12-02)
 
 ### Bug Fixes
