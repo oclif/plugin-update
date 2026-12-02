@@ -1,3 +1,9 @@
+## [5.0.13](https://github.com/oclif/plugin-update/compare/5.0.12...5.0.13) (2026-12-02)
+
+### Bug Fixes
+
+- **deps:** bump brace-expansion from 1.1.11 to 1.1.22 ([#1429](https://github.com/oclif/plugin-update/issues/1429)) ([0f697f4](https://github.com/oclif/plugin-update/commit/0f697f40003e05cefe7b0ad36e9326323b3c0ba0))
+
 ## [5.0.12](https://github.com/oclif/plugin-update/compare/5.0.11...5.0.12) (2026-12-02)
 
 ### Bug Fixes
