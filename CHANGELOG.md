@@ -1,3 +1,9 @@
+## [5.0.15](https://github.com/oclif/plugin-update/compare/5.0.14...5.0.15) (2026-12-02)
+
+### Bug Fixes
+
+- **deps:** bump semver from 7.8.5 to 7.8.6 ([#1422](https://github.com/oclif/plugin-update/issues/1422)) ([b87894b](https://github.com/oclif/plugin-update/commit/b87894bc686374db28b196b15d07dd2141c8c09c))
+
 ## [5.0.14](https://github.com/oclif/plugin-update/compare/5.0.13...5.0.14) (2026-12-02)
 
 ### Bug Fixes
