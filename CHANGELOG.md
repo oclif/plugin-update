@@ -1,3 +1,9 @@
+## [5.0.17](https://github.com/oclif/plugin-update/compare/5.0.16...5.0.17) (2026-12-06)
+
+### Bug Fixes
+
+- **deps:** bump tar-fs from 2.1.5 to 2.1.6 ([#1432](https://github.com/oclif/plugin-update/issues/1432)) ([56a4ecc](https://github.com/oclif/plugin-update/commit/56a4ecc3f5c06494a423b6f8fa8ccd3d833ddb8b))
+
 ## [5.0.16](https://github.com/oclif/plugin-update/compare/5.0.15...5.0.16) (2026-12-06)
 
 ### Bug Fixes
