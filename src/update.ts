@@ -194,7 +194,7 @@ get_script_dir () {
 
   private async findLocalVersion(version: string): Promise<string | undefined> {
     const versions = await this.findLocalVersions()
-    return versions.map((file) => basename(file)).find((file) => file.startsWith(version))
+    return versions.map((file) => basename(file)).find((file) => isMatchingVersion(file, version))
   }
 
   private async refreshConfig(version: string): Promise<void> {
@@ -209,7 +209,7 @@ get_script_dir () {
     const {version} = this.config
     try {
       const entries = await readdir(this.clientRoot)
-      const match = entries.find((entry) => entry === version || entry.startsWith(`${version}-`))
+      const match = entries.find((entry) => isMatchingVersion(entry, version))
       if (match) return join(this.clientRoot, match)
     } catch {
       // fall through to bare version path
@@ -232,8 +232,8 @@ get_script_dir () {
       const isNotSpecial = (fPath: string, version: string): boolean => {
         const name = basename(fPath)
         if (name === 'bin' || name === 'current') return false
-        // "1.2.3" or "1.2.3-abc1234" both start from `version`
-        return !(name === version || name.startsWith(`${version}-`))
+        // "1.2.3" or "1.2.3-abc1234" both match `version`
+        return !isMatchingVersion(name, version)
       }
 
       const isOld = (fStat: Stats): boolean => {
@@ -302,6 +302,17 @@ get_script_dir () {
 }
 
 const alreadyOnVersion = (current: string, updated?: string): boolean => current === updated
+
+export const isMatchingVersion = (name: string, version: string): boolean => {
+  if (name === version) return true
+  if (!name.startsWith(`${version}-`)) return false
+
+  const sha = name.slice(version.length + 1)
+  // Local installs may append the release's short git SHA (e.g.
+  // "2.0.0-a2559bd"). Requiring a SHA suffix avoids treating a different
+  // prerelease such as "2.0.0-alpha-a2559bd" as the stable "2.0.0" build.
+  return sha.length >= 7 && [...sha].every((char) => '0123456789abcdefABCDEF'.includes(char))
+}
 
 const ensureClientDir = async (clientRoot: string): Promise<void> => {
   try {

@@ -10,7 +10,7 @@ import sinon from 'sinon'
 import stripAnsi from 'strip-ansi'
 
 import {Extractor} from '../src/tar.js'
-import {Updater} from '../src/update.js'
+import {isMatchingVersion, Updater} from '../src/update.js'
 
 type OutputCollectors = {
   stderr: string[]
@@ -216,6 +216,52 @@ describe('update plugin', () => {
     await updater.runUpdate({autoUpdate: false, version: '2.0.1'})
     const stdout = stripAnsi(collector.stdout.join(' '))
     expect(stdout).to.matches(/Updating CLI from 2.0.0 to 2.0.1/)
+  })
+
+  // Regression test for #1390: prefix matching treated an installed
+  // "2.0.10-a2559bd" directory as the requested "2.0.1" version, so the update
+  // stopped with "already on version 2.0.10-a2559bd" instead of installing 2.0.1.
+  it('should not treat a longer local version as the requested version', async () => {
+    const hash = 'f289627'
+    const activeDirName = '2.0.10-a2559bd'
+    clientRoot = await setupShaSuffixedTidyClientRoot(config, activeDirName)
+    const platform = config.platform === 'wsl' ? 'linux' : config.platform
+
+    sinon.stub(Extractor, 'extract').resolves()
+
+    const gzContents = zlib.gzipSync(' ')
+
+    nock('https://oclif-staging.s3.amazonaws.com')
+      .get(`/tarballs/example-cli/${platform}-${config.arch}`)
+      .reply(200, {version: '2.0.1'})
+      .get(`/channels/stable/example-cli-${platform}-${config.arch}-buildmanifest`)
+      .reply(200, {version: '2.0.1'})
+      .get(`/versions/2.0.1/${hash}/example-cli-v2.0.1-${hash}-${platform}-${config.arch}-buildmanifest`)
+      .reply(200, {version: '2.0.1'})
+      .get(`/tarballs/example-cli/example-cli-v2.0.1/example-cli-v2.0.1-${platform}-${config.arch}gz`)
+      .reply(200, gzContents, {
+        'Content-Encoding': 'gzip',
+        'content-length': String(gzContents.length),
+        'X-Transfer-Length': String(gzContents.length),
+      })
+      .get(`/versions/example-cli-${platform}-${config.arch}-tar-gz.json`)
+      .reply(200, {
+        '2.0.1': `versions/example-cli/2.0.1/${hash}/example-cli-v2.0.1-${platform}-${config.arch}.gz`,
+      })
+
+    updater = initUpdater(config)
+    await updater.runUpdate({autoUpdate: false, version: '2.0.1'})
+    const stdout = stripAnsi(collector.stdout.join(' '))
+    expect(stdout).to.include('Updating CLI from 2.0.10-a2559bd to 2.0.1')
+    expect(stdout).not.to.include('already on version')
+  })
+
+  it('should only match an exact version or its SHA-suffixed build', () => {
+    expect(isMatchingVersion('2.0.0', '2.0.0')).to.be.true
+    expect(isMatchingVersion('2.0.0-a2559bd', '2.0.0')).to.be.true
+    expect(isMatchingVersion('2.0.10-a2559bd', '2.0.1')).to.be.false
+    expect(isMatchingVersion('2.0.0-alpha-a2559bd', '2.0.0')).to.be.false
+    expect(isMatchingVersion('2.0.0-alpha-a2559bd', '2.0.0-alpha')).to.be.true
   })
 
   it('will get the correct channel and use default registry', async () => {

@@ -5,7 +5,7 @@ import {got} from 'got'
 import {basename} from 'node:path'
 import {sort} from 'semver'
 
-import {Updater} from '../update.js'
+import {isMatchingVersion, Updater} from '../update.js'
 
 export default class UpdateCommand extends Command {
   static args = {
@@ -67,7 +67,7 @@ export default class UpdateCommand extends Command {
       const {distTags, index, localVersions} = await lookupVersions(updater, this.config)
 
       const data = Object.keys(index).map((version) => {
-        const location = localVersions.find((l) => basename(l).startsWith(version)) || index[version]
+        const location = localVersions.find((l) => isMatchingVersion(basename(l), version)) || index[version]
         const channel =
           distTags[version] === 'latest'
             ? 'stable'
