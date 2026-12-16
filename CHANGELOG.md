@@ -1,3 +1,9 @@
+## [5.0.19](https://github.com/oclif/plugin-update/compare/5.0.18...5.0.19) (2026-12-16)
+
+### Bug Fixes
+
+- **deps:** bump semver in /examples/s3-update-example-cli ([#1441](https://github.com/oclif/plugin-update/issues/1441)) ([3f63977](https://github.com/oclif/plugin-update/commit/3f639772ff452627fe72dff0e99e9c33d42cda75))
+
 ## [5.0.18](https://github.com/oclif/plugin-update/compare/5.0.17...5.0.18) (2026-12-13)
 
 ### Bug Fixes
