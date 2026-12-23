@@ -1,3 +1,9 @@
+## [5.0.21](https://github.com/oclif/plugin-update/compare/5.0.20...5.0.21) (2026-12-23)
+
+### Bug Fixes
+
+- **deps:** bump es-toolkit from 1.52.0 to 1.54.0 ([#1446](https://github.com/oclif/plugin-update/issues/1446)) ([aef858c](https://github.com/oclif/plugin-update/commit/aef858c28e037f6310e66bc07b46ecc05206e967))
+
 ## [5.0.20](https://github.com/oclif/plugin-update/compare/5.0.19...5.0.20) (2026-12-20)
 
 ### Bug Fixes
