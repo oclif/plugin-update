@@ -24,3 +24,10 @@ export async function wait(ms: number, unref = false): Promise<void> {
     if (unref) t.unref()
   })
 }
+
+export function isMatchingVersionDir(dirName: string, version: string): boolean {
+  if (dirName === version) return true
+  if (!dirName.startsWith(`${version}-`)) return false
+  const suffix = dirName.slice(version.length + 1)
+  return suffix.length > 0 && !suffix.includes('-') && !suffix.includes('.')
+}
