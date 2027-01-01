@@ -11,6 +11,7 @@ import stripAnsi from 'strip-ansi'
 
 import {Extractor} from '../src/tar.js'
 import {Updater} from '../src/update.js'
+import {isMatchingVersionDir} from '../src/util.js'
 
 type OutputCollectors = {
   stderr: string[]
@@ -498,5 +499,63 @@ describe('update plugin', () => {
       expect(afterMtime).to.be.greaterThan(beforeMtime)
       expect(Date.now() - afterMtime).to.be.lessThan(60_000)
     })
+  })
+
+  it('should update from 1.2.10-gitsha to 1.2.1 instead of treating 1.2.10 as already on version', async () => {
+    const hash = 'f289627'
+    config.version = '1.2.10'
+    clientRoot = await setupShaSuffixedTidyClientRoot(config, '1.2.10-a2559bd')
+
+    const platformRegex = new RegExp(`tarballs/example-cli/${config.platform}-${config.arch}`, 'v')
+    const manifestRegex = new RegExp(`channels/stable/example-cli-${config.platform}-${config.arch}-buildmanifest`, 'v')
+    const versionManifestRegex = new RegExp(
+      String.raw`example-cli-v1\.2\.1-${hash}-${config.platform}-${config.arch}-buildmanifest`,
+      'v',
+    )
+    const tarballRegex = new RegExp(
+      `tarballs/example-cli/example-cli-v1.2.1/example-cli-v1.2.1-${config.platform}-${config.arch}gz`,
+      'v',
+    )
+    const indexRegex = new RegExp(String.raw`example-cli-${config.platform}-${config.arch}-tar-gz\.json`, 'v')
+
+    sinon.stub(Extractor, 'extract').resolves()
+
+    const gzContents = zlib.gzipSync(' ')
+
+    nock('https://oclif-staging.s3.amazonaws.com')
+      .get(platformRegex)
+      .reply(200, {version: '1.2.1'})
+      .get(manifestRegex)
+      .reply(200, {version: '1.2.1'})
+      .get(versionManifestRegex)
+      .reply(200, {version: '1.2.1'})
+      .get(tarballRegex)
+      .reply(200, gzContents, {
+        'Content-Encoding': 'gzip',
+        'content-length': String(gzContents.length),
+        'X-Transfer-Length': String(gzContents.length),
+      })
+      .get(indexRegex)
+      .reply(200, {
+        '1.2.1': `versions/example-cli/1.2.1/${hash}/example-cli-v1.2.1-${config.platform}-${config.arch}.gz`,
+      })
+
+    updater = initUpdater(config)
+    await updater.runUpdate({autoUpdate: false, version: '1.2.1'})
+    const stdout = stripAnsi(collector.stdout.join(' '))
+    const stderr = stripAnsi(collector.stderr.join(' '))
+    expect(stderr).to.not.include('already on version')
+    expect(stdout).to.include('Updating CLI from 1.2.10-a2559bd to 1.2.1')
+  })
+
+  it('isMatchingVersionDir matches exact and sha-suffixed versions without prefix collisions', () => {
+    expect(isMatchingVersionDir('1.2.1', '1.2.1')).to.be.true
+    expect(isMatchingVersionDir('1.2.1-a2559bd', '1.2.1')).to.be.true
+    expect(isMatchingVersionDir('1.2.10', '1.2.1')).to.be.false
+    expect(isMatchingVersionDir('1.2.10-a2559bd', '1.2.1')).to.be.false
+    expect(isMatchingVersionDir('1.2.1-beta.1', '1.2.1')).to.be.false
+    expect(isMatchingVersionDir('1.2.1-beta.1-a2559bd', '1.2.1')).to.be.false
+    expect(isMatchingVersionDir('1.2.1-beta.1-a2559bd', '1.2.1-beta.1')).to.be.true
+    expect(isMatchingVersionDir('1.2.1-beta.10-a2559bd', '1.2.1-beta.1')).to.be.false
   })
 })

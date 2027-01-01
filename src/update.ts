@@ -9,7 +9,7 @@ import {basename, dirname, join} from 'node:path'
 import {ProxyAgent} from 'proxy-agent'
 
 import {Extractor} from './tar.js'
-import {ls} from './util.js'
+import {isMatchingVersionDir, ls} from './util.js'
 
 const debug = makeDebug('oclif:update')
 
@@ -194,7 +194,7 @@ get_script_dir () {
 
   private async findLocalVersion(version: string): Promise<string | undefined> {
     const versions = await this.findLocalVersions()
-    return versions.map((file) => basename(file)).find((file) => file.startsWith(version))
+    return versions.map((file) => basename(file)).find((file) => isMatchingVersionDir(file, version))
   }
 
   private async refreshConfig(version: string): Promise<void> {
@@ -209,7 +209,7 @@ get_script_dir () {
     const {version} = this.config
     try {
       const entries = await readdir(this.clientRoot)
-      const match = entries.find((entry) => entry === version || entry.startsWith(`${version}-`))
+      const match = entries.find((entry) => isMatchingVersionDir(entry, version))
       if (match) return join(this.clientRoot, match)
     } catch {
       // fall through to bare version path
@@ -233,7 +233,7 @@ get_script_dir () {
         const name = basename(fPath)
         if (name === 'bin' || name === 'current') return false
         // "1.2.3" or "1.2.3-abc1234" both start from `version`
-        return !(name === version || name.startsWith(`${version}-`))
+        return !isMatchingVersionDir(name, version)
       }
 
       const isOld = (fStat: Stats): boolean => {
