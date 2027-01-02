@@ -2617,10 +2617,10 @@ eslint-compat-utils@^0.5.1:
   dependencies:
     semver "^7.5.4"
 
-eslint-config-oclif@^7.1.11:
-  version "7.1.11"
-  resolved "https://registry.yarnpkg.com/eslint-config-oclif/-/eslint-config-oclif-7.1.11.tgz#3591bdf85422650410f81132efdcc1abe10ed3ab"
-  integrity sha512-nB6yW6GFs3bxo89em3wLpbEp4sUy2IFprTXuK6xttG1tPOk6ib4KT0u42kbcj/oKFQEQi03ZKCzIaFd/RRYFzg==
+eslint-config-oclif@^7.1.12:
+  version "7.1.12"
+  resolved "https://registry.yarnpkg.com/eslint-config-oclif/-/eslint-config-oclif-7.1.12.tgz#4492b72c3b7ac4f39455b8892b2e0b3cf44b00c6"
+  integrity sha512-1MNwZ+GXIyhLVWhaFLO5jvZDjeRk2EQdP6y30mKEfyo8hOKlPX33YxZtIC88yUSZuLXJGgG2gd++ISbFu525bw==
   dependencies:
     "@eslint/js" "^10.0.1"
     "@stylistic/eslint-plugin" "^5.10.0"
